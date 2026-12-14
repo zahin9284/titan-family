@@ -184,6 +184,7 @@ a.t-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .t-login { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 0 18px; max-width: 520px; }
 .t-discord { font-size: 24px; padding: 12px 28px; min-height: 52px; letter-spacing: .14em; }
 .t-login-note { color: var(--dim); font-size: 16px; letter-spacing: .04em; line-height: 1.35; margin: 0; text-align: center; }
+.t-disclaimer { color: var(--dim); opacity: .8; font-size: 13px; letter-spacing: .03em; line-height: 1.4; margin: 0; max-width: 460px; text-align: center; border-top: 1px dashed rgba(236,235,228,.18); padding-top: 8px; }
 .t-login-msg { color: #ff8a7a; font-size: 16px; margin: 0; min-height: 0; text-align: center; }
 .t-login-msg:empty { display: none; }
 .t-acct { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; font-size: 19px; letter-spacing: .05em; color: var(--osd); }
