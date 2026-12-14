@@ -12,8 +12,8 @@
                 what it can do. NEVER paste a secret / service_role key.
    ===================================================================== */
 export const LEADERBOARD = {
-  url: "",
-  anonKey: "",
+  url: "https://ihklvmsvgghszysyzmzj.supabase.co",
+  anonKey: "sb_publishable_xQ_JMI2vJhqCxw7J7L748Q_h7mpALap",
   table: "leaderboard",
   show: 20,           // how many rows the leaderboard shows
 };
