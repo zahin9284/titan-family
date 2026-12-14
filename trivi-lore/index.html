@@ -113,15 +113,27 @@
   <div class="tape-ctl"><button id="tape-ff" type="button">▸▸ FF</button><button id="tape-stop" type="button">■ STOP</button></div>
 </div>
 
-<!-- leaderboard (title screen) -->
-<div id="board" class="ov board" hidden role="dialog" aria-modal="true" aria-label="Leaderboard">
+<!-- leaderboards: GLOBAL (Discord) + MY RUNS (this device) -->
+<div id="board" class="ov board" hidden role="dialog" aria-modal="true" aria-label="Leaderboards">
   <div class="board-wrap">
     <p class="lock-h">LEADERBOARD</p>
-    <p class="board-sub">CHAPTER 1 · FASTEST RECOVERIES</p>
-    <p class="board-mode" id="board-mode" hidden></p>
-    <div class="lb-head"><span>#</span><span>NAME</span><span>TIME</span><span>EVIDENCE</span></div>
-    <ol class="lb-list" id="board-list"></ol>
-    <p class="board-msg" id="board-msg" aria-live="polite"></p>
+    <p class="board-sub">CHAPTER 1 · THE AWAKENING</p>
+    <div class="lb-tabs" role="tablist">
+      <button id="tab-global" class="lb-tab" role="tab" aria-selected="true" type="button">GLOBAL</button>
+      <button id="tab-mine" class="lb-tab" role="tab" aria-selected="false" type="button">MY RUNS</button>
+    </div>
+    <section id="panel-global" role="tabpanel" aria-labelledby="tab-global">
+      <div class="acct" id="acct"></div>
+      <div class="lb-head"><span>#</span><span>PLAYER</span><span>TIME</span><span>EVIDENCE</span></div>
+      <ol class="lb-list" id="board-list"></ol>
+      <p class="board-msg" id="board-msg" aria-live="polite"></p>
+    </section>
+    <section id="panel-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
+      <div class="pb" id="pb"></div>
+      <div class="lb-head"><span>#</span><span>DATE</span><span>TIME</span><span>EVIDENCE</span></div>
+      <ol class="lb-list" id="mine-list"></ol>
+      <p class="board-msg" id="mine-msg"></p>
+    </section>
   </div>
   <button class="ov-close" id="board-close" type="button">CLOSE ✕</button>
 </div>
@@ -133,14 +145,10 @@
     <h2 id="c-title"></h2>
     <div class="c-next"><p id="c-next"></p><p id="c-stamp" class="c-stamp"></p></div>
     <dl class="c-stats" id="c-stats"></dl>
-    <section class="c-board" id="c-board" aria-label="Leaderboard">
-      <form id="c-form" class="c-form" autocomplete="off">
-        <label for="c-name">ADD YOUR NAME TO THE LEADERBOARD</label>
-        <div class="c-row"><input id="c-name" maxlength="16" placeholder="Nickname" spellcheck="false" autocapitalize="off"><button class="t-btn" id="c-submit" type="submit">SUBMIT</button></div>
-        <p class="c-note">Use a nickname, not your real name. Your time and nickname are shown publicly.</p>
-      </form>
-      <p class="c-msg" id="c-msg" aria-live="polite"></p>
-      <ol class="lb-list" id="c-top" hidden></ol>
+    <section class="c-board" id="c-board" aria-label="Leaderboards">
+      <p class="c-pb" id="c-pb"></p>
+      <div class="c-global" id="c-global" aria-live="polite"></div>
+      <button class="t-btn t-ghost" id="c-boards" type="button">VIEW LEADERBOARDS</button>
     </section>
     <div class="t-actions">
       <a id="c-yt" class="t-btn" target="_blank" rel="noopener">WATCH FOR THE NEXT TRANSMISSION</a>

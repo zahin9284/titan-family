@@ -8,7 +8,8 @@ import { UI } from "./ui.js";
 import { Tape } from "./tape.js";
 import { createStory } from "./story.js";
 import { C } from "./content.js";
-import { initTitleBoard, initCompleteBoard } from "./boardui.js";
+import { initBoards, initCompleteBoards, afterSignIn } from "./boardui.js";
+import { Auth } from "./auth.js";
 
 const AU = window.TriviAudio;
 const $ = (id) => document.getElementById(id);
@@ -17,7 +18,8 @@ let save = {};
 try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"); } catch (e) {}
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 
-initTitleBoard(); // the leaderboard works even where the game itself can't run
+initBoards(); // the leaderboards work even where the game itself can't run
+Auth.handleRedirect().then(afterSignIn); // back from Discord sign-in?
 
 // ---------- 3D support check: explain instead of failing silently ----------
 const glOK = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGL2RenderingContext && c.getContext("webgl2")) || !!c.getContext("webgl"); } catch (e) { return false; } })();
@@ -208,7 +210,9 @@ function showComplete() {
   const found = Object.keys(save.docs || {}).length;
   $("c-stats").innerHTML = [["EVIDENCE", `${found}/8`], ["TIME", `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
   $("c-yt").href = C.links.channel;
-  initCompleteBoard({ seconds: secs, evidence: found, submitted: save.submitted, onSubmitted: (res) => { save.submitted = res; persist(); } });
+  save.runId = save.runId || `${save.completed}-${Math.random().toString(36).slice(2, 8)}`; persist();
+  initCompleteBoards({ id: save.runId, seconds: secs, evidence: found, date: new Date(save.completed).toISOString() },
+    { get sent() { return save.globalSent; }, set sent(v) { save.globalSent = v; persist(); } });
   $("complete").hidden = false; $("touch").hidden = true; $("btn-evidence").hidden = true; $("reticle").hidden = true;
 }
 $("c-title-btn").addEventListener("click", () => location.reload());
