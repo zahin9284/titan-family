@@ -17,6 +17,17 @@ a{color:#F1EDFF}a:hover{color:#F7B955}
 .brand img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}
 .brand span{font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:28px;letter-spacing:.04em}
 .stripe{display:flex;height:6px}.stripe div{flex:1}
+.wrap{max-width:1200px;margin:0 auto;padding:40px 24px 64px}
+.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:#13112B;border:2px solid #2A2650;text-decoration:none;color:#F1EDFF;overflow:hidden}
+.play:hover{border-color:#F7B955}
+.play img{display:block;width:100%;height:100%;min-height:240px;object-fit:cover}
+.play-body{padding:28px 28px 30px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.play-tag{font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:15px;letter-spacing:.12em;color:#F7B955;margin:0}
+.play h2{font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0}
+.play p{margin:0;color:#C9C3E6}
+.play-btn{align-self:flex-start;margin-top:10px;font-weight:700;font-size:18px;letter-spacing:.06em;background:#F7B955;color:#0B0A1F;padding:12px 22px;min-height:48px;display:inline-flex;align-items:center}
+.play:hover .play-btn{background:#FFD08A}
+@media(max-width:760px){.play{grid-template-columns:1fr}.play img{min-height:0;aspect-ratio:16/9}}
 </style>
 </head>
 <body>
@@ -27,7 +38,20 @@ a{color:#F1EDFF}a:hover{color:#F7B955}
 </div>
 <div class="stripe" aria-hidden="true"><div style="background:#E8456B"></div><div style="background:#5B8CFF"></div></div>
 </header>
-<main style="min-height:70vh"></main>
+<main style="min-height:70vh">
+<div class="wrap">
+<a class="play" href="trivi-lore/">
+<img src="trivi-lore/preview.jpg" alt="A dim observation room with an amber computer screen and a dark window">
+<div class="play-body">
+<p class="play-tag">NEW · RECOVERED FILE 001</p>
+<h2>TRIVI LORE<br>Chapter 1: The Awakening</h2>
+<p>You were not supposed to find this. Wake up in Observation Room B and find out why.</p>
+<p>Play in your browser · headphones recommended</p>
+<span class="play-btn">PLAY NOW →</span>
+</div>
+</a>
+</div>
+</main>
 </div>
 </body>
 </html>

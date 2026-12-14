@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIVI LORE — Chapter 1: The Awakening</title>
+<meta name="claude:search" content="A first-person browser mystery game in an analog horror style. The player wakes on the floor of a dim observation room with an old amber CRT computer, a wall clock, scattered papers and a dark observation window, and explores it with keyboard and mouse or touch. Found-footage look with grain, scanlines and flickering fluorescent light.">
+<meta name="description" content="You were not supposed to find this.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{ "imports": { "three": "./js/vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="view" aria-label="First-person view of the room"></canvas>
+
+<!-- opening overlays -->
+<div id="eyelids" class="eyelids" aria-hidden="true"><div class="lid top"></div><div class="lid bottom"></div></div>
+<div id="crt-flash" class="crt-flash" hidden><div class="crt-inner"><p>YOU WERE NOT SUPPOSED</p><p>TO FIND THIS.</p></div></div>
+<div id="black" class="black"></div>
+
+<!-- title card -->
+<section id="title" class="title-card">
+  <p class="t-rec">● REC</p>
+  <p class="t-file">RECOVERED FILE 001</p>
+  <h1>CHAPTER 1<span>THE AWAKENING</span></h1>
+  <p class="t-note">Headphones recommended.</p>
+  <div class="t-actions">
+    <button id="btn-begin" class="t-btn" type="button">BEGIN</button>
+    <button id="btn-continue" class="t-btn" type="button" hidden>CONTINUE</button>
+    <button id="btn-new" class="t-btn t-ghost" type="button" hidden>NEW GAME</button>
+    <button id="btn-board" class="t-btn t-ghost" type="button">LEADERBOARD</button>
+  </div>
+  <div id="t-progress" class="t-progress" hidden></div>
+  <p class="t-dev" id="t-dev"></p>
+</section>
+
+<!-- HUD -->
+<div id="reticle" class="reticle" hidden></div>
+<div id="hint" class="hint" aria-live="polite"></div>
+<div id="skip" class="skip" hidden>HOLD SPACE TO SKIP</div>
+<div id="paused" class="paused" hidden>
+  <div class="paused-inner">
+    <p class="p-h">PAUSED</p>
+    <button id="btn-resume" class="t-btn" type="button">RESUME</button>
+    <button id="btn-restart" class="t-btn t-ghost" type="button">RESTART OPENING</button>
+    <p class="p-keys">WASD move · Mouse look · E examine · Tab evidence · Esc pause</p>
+  </div>
+</div>
+
+<!-- touch controls -->
+<div id="touch" class="touch" hidden>
+  <div id="stick" class="stick"><div id="nub" class="nub"></div></div>
+  <button id="t-pause" class="t-pause" type="button" aria-label="Pause">❚❚</button>
+</div>
+
+<!-- in-world prompt + caption -->
+<div id="prompt" class="prompt" hidden></div>
+<div id="caption" class="caption" aria-live="polite"></div>
+<button id="btn-evidence" class="hud-btn" type="button" hidden>EVIDENCE <span id="ev-n">0</span></button>
+
+<!-- document / item viewer -->
+<div id="doc" class="ov" hidden role="dialog" aria-modal="true">
+  <div class="doc-paper" id="doc-paper"></div>
+  <button class="ov-close" data-close type="button">CLOSE ✕</button>
+</div>
+
+<!-- time-lock dial -->
+<div id="lock" class="ov" hidden role="dialog" aria-modal="true" aria-label="Drawer time lock">
+  <div class="lock-wrap">
+    <p class="lock-h">DRAWER LOCK</p>
+    <svg id="dial" class="dial" viewBox="-110 -110 220 220" aria-label="Clock dial. Drag the long hand to set the time."></svg>
+    <div class="lock-btns">
+      <button class="lk" data-d="-60" type="button" aria-label="Back one hour">−1 H</button>
+      <button class="lk" data-d="-1" type="button" aria-label="Back one minute">−1 M</button>
+      <button class="lk" data-d="1" type="button" aria-label="Forward one minute">+1 M</button>
+      <button class="lk" data-d="60" type="button" aria-label="Forward one hour">+1 H</button>
+    </div>
+    <button id="lock-try" class="t-btn" type="button">PULL THE DRAWER</button>
+    <p class="lock-msg" id="lock-msg"></p>
+  </div>
+  <button class="ov-close" data-close type="button">CLOSE ✕</button>
+</div>
+
+<!-- evidence -->
+<div id="evidence" class="ov" hidden role="dialog" aria-modal="true" aria-label="Evidence">
+  <div class="ev-wrap"><p class="lock-h">EVIDENCE</p><ul id="ev-list" class="ev-list"></ul></div>
+  <button class="ov-close" data-close type="button">CLOSE ✕</button>
+</div>
+
+<!-- terminal -->
+<div id="term" class="ov term" hidden role="dialog" aria-modal="true" aria-label="Terminal TERM-B">
+  <div class="term-crt">
+    <div class="term-head"><span>TERM-B · INTAKE TERMINAL</span><span id="term-clock"></span></div>
+    <div class="term-body">
+      <ul class="term-files" id="term-files"></ul>
+      <pre class="term-view" id="term-view"></pre>
+    </div>
+    <div class="term-foot">↑ ↓ SELECT · ENTER OPEN · ESC LOG OFF</div>
+  </div>
+  <button class="ov-close" data-close type="button">LOG OFF ✕</button>
+</div>
+
+<!-- tape playback -->
+<div id="tape" class="tape" hidden>
+  <canvas id="tape2d" class="tape2d" width="640" height="480"></canvas>
+  <div class="osd osd-rec"><span class="dot">●</span> REC</div>
+  <div class="osd osd-bat"></div>
+  <div class="osd osd-title" id="osd-title"></div>
+  <div class="osd osd-time"><div id="osd-clock"></div><div id="osd-date"></div></div>
+  <div class="osd osd-cap" id="osd-cap"></div>
+  <div class="osd osd-deck" id="osd-deck">▶ PLAY</div>
+  <div class="tape-ctl"><button id="tape-ff" type="button">▸▸ FF</button><button id="tape-stop" type="button">■ STOP</button></div>
+</div>
+
+<!-- leaderboard (title screen) -->
+<div id="board" class="ov board" hidden role="dialog" aria-modal="true" aria-label="Leaderboard">
+  <div class="board-wrap">
+    <p class="lock-h">LEADERBOARD</p>
+    <p class="board-sub">CHAPTER 1 · FASTEST RECOVERIES</p>
+    <p class="board-mode" id="board-mode" hidden></p>
+    <div class="lb-head"><span>#</span><span>NAME</span><span>TIME</span><span>EVIDENCE</span></div>
+    <ol class="lb-list" id="board-list"></ol>
+    <p class="board-msg" id="board-msg" aria-live="polite"></p>
+  </div>
+  <button class="ov-close" id="board-close" type="button">CLOSE ✕</button>
+</div>
+
+<!-- chapter complete -->
+<div id="complete" class="complete" hidden role="dialog" aria-modal="true">
+  <div class="c-inner">
+    <p class="t-rec">● REC</p>
+    <h2 id="c-title"></h2>
+    <div class="c-next"><p id="c-next"></p><p id="c-stamp" class="c-stamp"></p></div>
+    <dl class="c-stats" id="c-stats"></dl>
+    <section class="c-board" id="c-board" aria-label="Leaderboard">
+      <form id="c-form" class="c-form" autocomplete="off">
+        <label for="c-name">ADD YOUR NAME TO THE LEADERBOARD</label>
+        <div class="c-row"><input id="c-name" maxlength="16" placeholder="Nickname" spellcheck="false" autocapitalize="off"><button class="t-btn" id="c-submit" type="submit">SUBMIT</button></div>
+        <p class="c-note">Use a nickname, not your real name. Your time and nickname are shown publicly.</p>
+      </form>
+      <p class="c-msg" id="c-msg" aria-live="polite"></p>
+      <ol class="lb-list" id="c-top" hidden></ol>
+    </section>
+    <div class="t-actions">
+      <a id="c-yt" class="t-btn" target="_blank" rel="noopener">WATCH FOR THE NEXT TRANSMISSION</a>
+      <button id="c-title-btn" class="t-btn t-ghost" type="button">RETURN TO TITLE</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="js/audio.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
