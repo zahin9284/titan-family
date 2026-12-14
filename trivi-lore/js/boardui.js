@@ -28,9 +28,7 @@ async function renderAccount() {
   const box = $("acct"); box.textContent = "";
   if (!Board.online) { box.append(el("span", "", "The global leaderboard isn't connected yet."), el("small", "", "Your runs are still saved under MY RUNS.")); return; }
   if (!session) {
-    const b = el("button", "btn-discord", "CONNECT DISCORD"); b.type = "button";
-    b.onclick = () => Auth.signIn(null);
-    box.append(b, el("small", "", "Join the global leaderboard. Only your Discord name and avatar are shown."));
+    box.append(el("span", "", "Log in with Discord on the main screen to play and join the leaderboard."));
     return;
   }
   const who = el("span", "who"); who.append(avatar(session.user.avatar, session.user.name), el("span", "", "Signed in as " + session.user.name));
@@ -45,9 +43,6 @@ async function renderAccount() {
     };
     box.append(s);
   }
-  const out = el("button", "btn-small", "SIGN OUT"); out.type = "button";
-  out.onclick = async () => { await Auth.signOut(); session = null; myGlobal = null; loadGlobal(); };
-  box.append(out);
 }
 async function loadGlobal(highlight) {
   const ol = $("board-list"); ol.textContent = "";
@@ -101,13 +96,36 @@ export function initBoards() {
   addEventListener("keydown", (e) => { if (e.code === "Escape" && !$("board").hidden) { e.stopPropagation(); close(); } }, true);
 }
 
-// Back from Discord: submit the run that was waiting, then show where it landed.
+// ---------- title screen: Discord login is required to play ----------
+// Without a leaderboard configured (local preview), play stays open.
+export async function refreshTitle() {
+  const play = $("t-play"), login = $("t-login"), acct = $("t-acct");
+  if (!Auth.online) { play.hidden = false; login.hidden = true; acct.hidden = true; return; }
+  const s = await Auth.session();
+  play.hidden = !s; login.hidden = !!s; acct.hidden = !s; acct.textContent = "";
+  if (!s) return;
+  const who = el("span", "who"); who.append(avatar(s.user.avatar, s.user.name), el("span", "", "Signed in as " + s.user.name));
+  const out = el("button", "btn-small", "SIGN OUT"); out.type = "button";
+  out.onclick = async () => { out.disabled = true; await Auth.signOut(); session = null; myGlobal = null; refreshTitle(); };
+  acct.append(who, out);
+}
+export function initTitle() {
+  $("btn-login").addEventListener("click", () => { $("btn-login").disabled = true; $("btn-login").textContent = "OPENING DISCORD…"; Auth.signIn(null); });
+  // a quick first guess from the stored session, so the screen doesn't flicker
+  const u = Auth.online ? Auth.cachedUser() : true;
+  $("t-play").hidden = !u; $("t-login").hidden = !!u;
+  refreshTitle();
+}
+export const canPlay = () => !Auth.online || !!Auth.cachedUser();
+
+// Back from Discord: submit the run that was waiting (if any), then show where it landed.
 export async function afterSignIn(signedIn) {
   const pending = Auth.takePending();
-  if (Auth.error) return openBoards("global", { error: Auth.error });
+  if (Auth.error) { $("t-login-msg").textContent = Auth.error; refreshTitle(); return; }
   if (!signedIn) return;
+  await refreshTitle();
   const s = await Auth.session(); if (!s) return;
-  if (!pending) return openBoards("global");
+  if (!pending) return;
   try { const res = await Board.submit(s, pending); openBoards("global", { highlight: res }); }
   catch (e) { openBoards("global", { error: "Signed in, but the run couldn't be sent. Use SUBMIT MY BEST." }); }
 }

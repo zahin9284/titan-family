@@ -25,10 +25,18 @@
   <p class="t-file">RECOVERED FILE 001</p>
   <h1>CHAPTER 1<span>THE AWAKENING</span></h1>
   <p class="t-note">Headphones recommended.</p>
+  <div id="t-acct" class="t-acct" hidden></div>
+  <div id="t-login" class="t-login" hidden>
+    <button id="btn-login" class="btn-discord t-discord" type="button">LOG IN WITH DISCORD</button>
+    <p class="t-login-note">Log in to play. Your best time goes on the global leaderboard; only your Discord name and avatar are shown.</p>
+    <p id="t-login-msg" class="t-login-msg" role="alert"></p>
+  </div>
   <div class="t-actions">
-    <button id="btn-begin" class="t-btn" type="button">BEGIN</button>
-    <button id="btn-continue" class="t-btn" type="button" hidden>CONTINUE</button>
-    <button id="btn-new" class="t-btn t-ghost" type="button" hidden>NEW GAME</button>
+    <span id="t-play" class="t-play" hidden>
+      <button id="btn-begin" class="t-btn" type="button">BEGIN</button>
+      <button id="btn-continue" class="t-btn" type="button" hidden>CONTINUE</button>
+      <button id="btn-new" class="t-btn t-ghost" type="button" hidden>NEW GAME</button>
+    </span>
     <button id="btn-board" class="t-btn t-ghost" type="button">LEADERBOARD</button>
   </div>
   <div id="t-progress" class="t-progress" hidden></div>

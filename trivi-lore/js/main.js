@@ -8,7 +8,7 @@ import { UI } from "./ui.js";
 import { Tape } from "./tape.js";
 import { createStory } from "./story.js";
 import { C } from "./content.js";
-import { initBoards, initCompleteBoards, afterSignIn } from "./boardui.js";
+import { initBoards, initCompleteBoards, afterSignIn, initTitle, canPlay } from "./boardui.js";
 import { Auth } from "./auth.js";
 
 const AU = window.TriviAudio;
@@ -19,6 +19,7 @@ try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"); } catch (e) {}
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 
 initBoards(); // the leaderboards work even where the game itself can't run
+initTitle(); // Discord login gate on the title screen
 Auth.handleRedirect().then(afterSignIn); // back from Discord sign-in?
 
 // ---------- 3D support check: explain instead of failing silently ----------
@@ -26,7 +27,7 @@ const glOK = (() => { try { const c = document.createElement("canvas"); return !
 let renderer = null;
 if (glOK) { try { renderer = new THREE.WebGLRenderer({ canvas: $("view"), antialias: false, powerPreference: "high-performance" }); } catch (e) { renderer = null; } }
 if (!renderer) {
-  $("btn-begin").hidden = true; $("btn-continue").hidden = true; $("t-dev").textContent = "";
+  document.body.classList.add("no-gl"); $("t-dev").textContent = "";
   const n = document.querySelector(".t-note");
   n.textContent = "This chapter needs 3D graphics (WebGL), which this browser or device has switched off. Try Chrome, Edge, Firefox or Safari on a recent device, or turn on hardware acceleration in your browser settings.";
   n.style.maxWidth = "560px"; n.style.lineHeight = "1.3"; n.style.color = "#c9c4b4";
@@ -148,10 +149,12 @@ if (save.completed) {
   const tp = $("t-progress"); tp.hidden = false;
   tp.innerHTML = `CHAPTER 1 · <b>COMPLETE</b><br>${C.ending.next} · ${C.ending.locked}`;
 }
-$("btn-begin").addEventListener("click", () => { AU.init(); save.playTime = 0; runOpening(); });
-$("btn-continue").addEventListener("click", () => { AU.init(); handoff(true); player.lock(); });
+// Play needs a Discord login (checked again here, not only by hiding the buttons).
+const gate = () => { if (canPlay()) return true; $("t-play").hidden = true; $("t-login").hidden = false; return false; };
+$("btn-begin").addEventListener("click", () => { if (!gate()) return; AU.init(); save.playTime = 0; runOpening(); });
+$("btn-continue").addEventListener("click", () => { if (!gate()) return; AU.init(); handoff(true); player.lock(); });
 $("btn-new").addEventListener("click", () => {
-  AU.init();
+  if (!gate()) return; AU.init();
   for (const k of Object.keys(save)) if (k !== "openingSeen") delete save[k];
   save.docs = {}; save.items = {}; save.playTime = 0; persist(); runOpening();
 });
